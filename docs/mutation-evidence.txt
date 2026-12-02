@@ -1,0 +1,12 @@
+mutation check — a mutant is CAUGHT when its guarding test fails
+(mutations applied to a copy at /root/.hermes/cache/scratch/maza-mutants-i04iwolb)
+
+CAUGHT    history attributes a stranger's spending to the wallet  test_external_output_spent_elsewhere_is_not_wallet_history
+CAUGHT    zeroconf trusts any confirmed transaction               test_confirmed_zeroconf_checks_address_and_amount
+CAUGHT    status crashes without a node                           test_status_works_without_a_node
+CAUGHT    registration trusts an unsigned proxy answer            test_tampered_status_is_rejected
+CAUGHT    heartbeat trusts a tampered signed answer               test_tampered_heartbeat_is_ignored
+
+control run with every fix in place: PASS
+
+all mutants caught

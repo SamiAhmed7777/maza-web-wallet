@@ -1,0 +1,98 @@
+diff --git a/index.html b/index.html
+index 623098d..c467c5e 100644
+--- a/index.html
++++ b/index.html
+@@ -861,7 +861,7 @@ const bitcoin2.ECPair = window.ECPair;
+ <script src="js/wordlist_english.js"></script>
+ <script src="js/jsbip39.js"></script>
+ <script src="js/entropy.js"></script>
+-<script src='rooty.js?v=CC-WALLET_ROT-SUPPORT-001'></script>
++<script src='rooty.js?v=CC-WALLET_MAZA-001'></script>
+ 
+ </body>
+ </html>
+diff --git a/proxy.php b/proxy.php
+index 3a4ca84..13cf64d 100644
+--- a/proxy.php
++++ b/proxy.php
+@@ -41,7 +41,8 @@ $coinProtocols=[
+     'AUR'=>['p2pkhVersion'=>23,'anchorHeight'=>5830000,'anchorHash'=>'dcbf0168d678c0ec57d834475920d4e19cc99d68e7fa5148fb692570a549b090'],
+     'CDN'=>['p2pkhVersion'=>28,'bech32Hrp'=>'cdn','anchorHeight'=>600000,'anchorHash'=>'26e6c26b9a5eed6e85867dfd48cf6a6f276686dd40d91bdc07f5056103011b31'],
+     'DEM'=>['p2pkhVersion'=>53,'anchorHeight'=>1390000,'anchorHash'=>'000000000000032ea2e46fcd5b6f99773cfd1f104a9203eedc195f3820526cfe'],
+-    'PAK'=>['p2pkhVersion'=>55,'anchorHeight'=>1000000,'anchorHash'=>'c80d12187a4a7b241b9fc4bd3a0f03f98a2ad5fc70a7efcd57d88bf1d1027eb3']
++    'PAK'=>['p2pkhVersion'=>55,'anchorHeight'=>1000000,'anchorHash'=>'c80d12187a4a7b241b9fc4bd3a0f03f98a2ad5fc70a7efcd57d88bf1d1027eb3'],
++    'MAZA'=>['p2pkhVersion'=>50,'anchorHeight'=>3062000,'anchorHash'=>'000000000000001154f57afb2adc3ac2db71cf43a27fbf53060946be273be751']
+ ];
+ 
+ function configurationList($value) {
+diff --git a/rooty.js b/rooty.js
+index 254168c..2161af8 100644
+--- a/rooty.js
++++ b/rooty.js
+@@ -509,14 +509,15 @@ $$$("#splashScreen").addEventListener("transitionend", () => {
+ 
+ var networks={}
+ var supportedCoins={}
+-const walletCoinTargets=Object.freeze(["efl","cdn","aur","dem","pak"])
++const walletCoinTargets=Object.freeze(["efl","cdn","aur","dem","pak","maza"])
+ const p2wpkhDestinationCoins=Object.freeze(["cdn"])
+ const walletFiatDefaults=Object.freeze({
+   efl:Object.freeze(["eur","usd"]),
+   dem:Object.freeze(["eur","usd"]),
+   aur:Object.freeze(["isk","eur","usd"]),
+   cdn:Object.freeze(["cad","usd"]),
+-  pak:Object.freeze(["pkr","usd"])
++  pak:Object.freeze(["pkr","usd"]),
++  maza:Object.freeze(["usd"])
+ })
+ combos={
+   Balance:{available:"|",selected:"|",active:"|",old:"|"},
+@@ -734,8 +735,47 @@ supportedCoins["pak"].stateService={
+ }
+ supportedCoins["pak"].balance="0"
+ supportedCoins["pak"].connections=0
++// MAZA (Mazacoin) — legacy P2PKH only, mainnet parameters from MazaCore
++// v0.16.3 chainparams.cpp:171-177 (PUBKEY_ADDRESS 50, SCRIPT_ADDRESS 9,
++// WIF 224) and BIP44 coin type 13. The fee tier mirrors MazaCore's
++// fallbackFee (10000 sat/kB, wallet/fees.cpp) at one tier per ~1 kB of
++// legacy input: 10000 sats covers up to six 148-byte inputs plus overhead.
++supportedCoins["maza"].stateService={
++  url:"./proxy.php",
++  responseCoin:"MAZA",
++  uriScheme:"maza:",
++  unitsPerCoin:100000000,
++  decimals:8,
++  changeIndex:0,
++  receiveIndex:1,
++  initialReceiveCount:10,
++  maximumReceiveIndex:50,
++  receiveBatchSize:10,
++  reuseResetRemaining:20,
++  focusDuration:10*60*1000,
++  focusInterval:60*1000,
++  requestTimeout:8000,
++  spendableAge:60*1000+8000,
++  feeTierInputs:6,
++  minimumFeeSats:10000,
++  maximumRawTransactionHex:65000,
++  broadcastTimeout:30000,
++  maximumZeroConfirmationObservers:3,
++  historyTimeout:45000,
++  broadcastStatusInterval:60000,
++  testMnemonic:"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
++  testAddresses:{
++    0:"MLhJ8cs5sG8YY6YcMs5rmqCV6hZjqF7LEE",
++    1:"M8jVzPpyy3HMLfhahY2fnqquLfqENRXaW8",
++    10:"MJgVh8XPxFYKcZCd9ePnkk9Se4PCXBoNy1"
++  },
++  testPassphrase:"TREZOR",
++  testPassphraseAddress:"MMgZuLyKwC8i5F57D2x4KtE9fTzGD8XhvH"
++}
++supportedCoins["maza"].balance="0"
++supportedCoins["maza"].connections=0
+ if (change) {
+-  endorsed="aur|cdn|efl|cesc|dem|slg|pak|rubtc|boli|btc|ltc"
++  endorsed="aur|cdn|efl|cesc|dem|slg|pak|maza|rubtc|boli|btc|ltc"
+   testCombos()
+ }
+ normalizeComboChoices(false)

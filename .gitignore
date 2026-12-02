@@ -1,0 +1,6 @@
+cc/.git/
+cc/
+CC-PROXY/
+__pycache__/
+*.pyc
+*.log
